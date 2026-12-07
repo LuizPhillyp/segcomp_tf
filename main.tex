@@ -1,0 +1,1032 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+  11pt,
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=2cm]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\ifLuaTeX
+\usepackage[bidi=basic]{babel}
+\else
+\usepackage[bidi=default]{babel}
+\fi
+\babelprovide[main,import]{brazilian}
+% get rid of language-specific shorthands (see #6817):
+\let\LanguageShortHands\languageshorthands
+\def\languageshorthands#1{}
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Relatório de Execução, Evidências e Achados},
+  pdflang={pt-BR},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Relatório de Execução, Evidências e Achados}
+\usepackage{etoolbox}
+\makeatletter
+\providecommand{\subtitle}[1]{% add subtitle to \maketitle
+  \apptocmd{\@title}{\par {\large #1 \par}}{}{}
+}
+\makeatother
+\subtitle{Segurança em Computação --- 2026/2}
+\author{}
+\date{}
+
+\usepackage{graphicx}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\begin{document}
+\maketitle
+
+\textbf{Grupo:} Luiz\\
+\textbf{Integrantes:} Luiz Phillyp Sabadini Bazoni\\
+\textbf{GROUP\_ID:} 2021100353\\
+\textbf{Data dos testes:} 6 e 7 de dezembro de 2026
+
+\section{1. Identificação e escopo}\label{identificauxe7uxe3o-e-escopo}
+
+O trabalho consistiu na avaliação de segurança de três aplicações
+propositalmente vulneráveis, disponibilizadas para a disciplina. O
+objetivo foi caracterizar o comportamento das aplicações, identificar
+falhas por meio de testes experimentais e avaliar a utilidade de um
+agente de inteligência artificial como ferramenta auxiliar. Os
+resultados foram classificados de acordo com a natureza das falhas e com
+os impactos observados ou plausíveis.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Sistema
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Finalidade
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Endereço dos testes
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+OWASP Juice Shop & Loja virtual de treinamento & Loopback, porta 3000 \\
+SecNote & Autenticação e consulta de anotações & Loopback, porta 4000 \\
+NetCheck & Diagnóstico de conectividade & Loopback, porta 4001 \\
+\end{longtable}
+
+\textbf{Ambiente:} os testes manuais foram registrados em um terminal
+Linux, com as aplicações executadas em contêineres Docker. O agente foi
+executado em Ubuntu sobre WSL2, em outro ambiente, com a conta dedicada
+\texttt{segcomp-agent}, sem acesso a sudo, conforme o log A2. Os
+registros demonstram o uso de endereços locais; as versões exatas das
+imagens e a configuração de publicação das portas não foram registradas
+nos arquivos examinados.
+
+\textbf{Ferramentas:} Firefox, curl, jq, Docker Compose, script
+(registro do terminal), md5sum e CAI com Ollama. O modelo local
+utilizado foi Qwen 2.5 7B (\texttt{ollama\_chat/qwen2.5:7b}), de 4,7 GB,
+com o agente Web App Pentester. A interface do CAI não identificou sua
+versão. A configuração de telemetria não pôde ser determinada a partir
+dos registros disponíveis.
+
+\textbf{Divisão do trabalho:} o grupo foi constituído por um único
+integrante, Luiz Phillyp Sabadini Bazoni, responsável por todas as
+etapas da atividade, incluindo preparação do ambiente, execução dos
+testes, supervisão do agente, coleta de evidências e revisão do
+relatório.
+
+\textbf{Uso de IA:} o CAI foi empregado nas sessões exploratórias com o
+modelo local indicado. Foi utilizado também auxílio de IA na organização
+e redação do relatório, sem atribuir a essa ferramenta a execução dos
+experimentos manuais.
+
+O método adotado buscou comparar o comportamento normal com as respostas
+a entradas não usuais. A validação dos achados foi baseada nas respostas
+observadas, e não apenas nas afirmações do agente. As classificações de
+severidade e as recomendações são análises posteriores dos resultados.
+
+\newpage
+
+\subsection{Caracterização e método de
+avaliação}\label{caracterizauxe7uxe3o-e-muxe9todo-de-avaliauxe7uxe3o}
+
+As três aplicações possuem finalidades distintas e, portanto, diferentes
+requisitos de segurança. No SecNote, o requisito principal é preservar a
+confidencialidade das anotações e garantir que a identidade declarada
+por um usuário corresponda à identidade reconhecida pelo servidor. No
+NetCheck, espera-se que a funcionalidade seja limitada ao diagnóstico de
+conectividade, independentemente da entrada recebida. No Juice Shop,
+além da autenticação e da proteção dos dados de contas, a pesquisa de
+produtos deve retornar informações pertinentes ao catálogo e apresentar
+os termos pesquisados como conteúdo não executável.
+
+A análise experimental adotou como referência essas propriedades
+esperadas. Inicialmente, procurou-se observar operações convencionais
+das interfaces HTTP e da interface gráfica. Em seguida, as respostas a
+entradas não usuais foram comparadas às respostas de referência. O
+código de estado HTTP, o conteúdo da resposta, a identidade exibida pela
+interface e o comportamento observado no navegador foram utilizados como
+indicadores. Uma falha foi considerada confirmada quando a evidência
+demonstrou violação de uma propriedade de segurança; a simples
+ocorrência de um erro, por si só, não foi considerada suficiente.
+
+\textbf{Escopo e isolamento.} Os serviços investigados estavam
+disponíveis em endereços de loopback. As conclusões dizem respeito aos
+serviços do laboratório, e não a aplicações equivalentes disponíveis na
+Internet. Em particular, a execução sob a identidade root dentro de um
+contêiner não implica automaticamente acesso privilegiado ao sistema
+hospedeiro. Essa distinção foi mantida na avaliação do NetCheck.
+
+\textbf{Critérios de validação.} Para a autenticação, a evidência
+relevante foi a identidade efetivamente reconhecida pela aplicação; para
+a consulta de dados, foi o retorno de informações que não deveriam estar
+disponíveis naquela interface; para a execução no navegador, foi a
+manifestação observável do código JavaScript; e para o diagnóstico de
+rede, foi a resposta do próprio serviço contendo uma operação diferente
+da funcionalidade prevista.
+
+\textbf{Limitações do registro.} Os logs de terminal preservam a
+interação com as ferramentas, mas também incluem sequências de controle,
+edição de comandos e repetições de linhas. Assim, uma linha visualizada
+no histórico não foi automaticamente interpretada como uma requisição
+executada. Os resultados foram associados às respostas observadas. As
+figuras registram estados específicos da interface e complementam, sem
+substituir, a avaliação das demais evidências.
+
+\newpage
+
+\section{2. Execução dos testes (log de
+evidências)}\label{execuuxe7uxe3o-dos-testes-log-de-eviduxeancias}
+
+Os identificadores abaixo remetem aos arquivos originais a serem
+incluídos no ZIP de anexos. Os horários correspondem ao início das
+sessões registradas; nem todas as requisições possuem marca temporal
+individual. As entradas completas estão nos registros originais, sem
+serem duplicadas no corpo do relatório.
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Ref. & Arquivo original \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+A1 & \texttt{cai\_20261206\_235813.log} \\
+A2 & \texttt{cai\_20261207\_000359.log} \\
+A3 & \texttt{cai\_20261207\_000622.log} \\
+M1 & \texttt{terminal(2).log} (NetCheck) \\
+M2 & \texttt{secnote-manual-20261207-144855(1).log} \\
+M3 & \texttt{juiceshop-manual-20261207-164644(1).log} \\
+F1--F4 & Capturas do Juice Shop na pasta \texttt{figures/} \\
+\end{longtable}
+
+\small
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Data/hora local
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Sistema
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Ação investigada
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Como
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Resultado
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Evidência
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+06/12, 23:58 & CAI & Inicialização e seleção do agente web & Agente &
+Sessão encerrada com EOFError & A1 \\
+07/12, 00:03--03:31 & NetCheck / Juice Shop & Sessões de análise
+assistida & Agente & Erros de execução, hipóteses não confirmadas,
+revisão de conclusões & A2, A3 \\
+07/12, 13:50 & NetCheck & Consulta de conectividade normal & Ferramenta
+& Ping bem-sucedido & M1, início \\
+Idem & NetCheck & Entradas sintaticamente inválidas & Ferramenta & Erro
+de sintaxe do shell & M1, erros \\
+Idem & NetCheck & Verificação da execução de operações adicionais &
+Ferramenta & Saída adicional e identidade root & M1, saída root \\
+Idem & NetCheck & Observação de execução prolongada & Ferramenta &
+Resposta atrasada e saídas repetidas; indisponibilidade permanente não
+comprovada & M1 \\
+\end{longtable}
+
+\normalsize
+
+A ordem das sessões indica que a investigação assistida precedeu os
+registros manuais da tarde de 7 de dezembro. Essa diferença é importante
+na comparação dos métodos: resultados posteriores não devem ser
+atribuídos ao agente apenas porque ele havia sugerido uma hipótese
+semelhante.
+
+\newpage
+
+\subsection{Registro cronológico
+(continuação)}\label{registro-cronoluxf3gico-continuauxe7uxe3o}
+
+\small
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Data/hora local
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Sistema
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Ação investigada
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Como
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Resultado
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Evidência
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+07/12, 14:48 & SecNote & Consulta da API e autenticação inválida &
+Ferramenta & HTTP 200 na raiz; credenciais rejeitadas & M2, início \\
+Idem & SecNote & Consulta de notas sem identificação & Ferramenta &
+Requisição rejeitada & M2 \\
+Idem & SecNote & Variação de identidade informada pelo cliente &
+Ferramenta & Respostas vazias e retorno de nota armazenada & M2 \\
+Idem & SecNote & Entradas não usuais na autenticação & Ferramenta & Erro
+de banco de dados & M2 \\
+Idem & SecNote & Verificação de alteração do resultado da consulta &
+Ferramenta & Exposição de registros internos e credenciais & M2 \\
+Idem & SecNote & Verificação da autenticação administrativa & Ferramenta
+& Login bem-sucedido com papel admin & M2, final \\
+07/12, 16:46 & Juice Shop & Busca convencional de produtos & Ferramenta
+& Três resultados para apple & M3, início \\
+Idem & Juice Shop & Entrada com caractere especial na busca & Ferramenta
+& Erro 500, SQLite & M3 \\
+Idem & Juice Shop & Comparação de resultados de busca & Ferramenta &
+Retorno de 56 produtos e erro SQL em outra tentativa & M3 \\
+Idem & Juice Shop & Verificação de exposição de credenciais & Ferramenta
+& Registros de usuários e hashes retornados & M3, final \\
+07/12, tarde & Juice Shop & Teste da autenticação web & Manual & Sessão
+administrativa & F1, F3, F4 \\
+07/12, tarde & Juice Shop & Teste de interpretação de entrada no DOM &
+Manual & Alerta JavaScript e confirmação do desafio & F2 \\
+\end{longtable}
+
+\normalsize
+
+A sequência de testes do SecNote registra tentativas rejeitadas,
+respostas vazias e respostas contendo registros. Esses resultados
+possuem valores probatórios diferentes: a rejeição caracteriza a
+resposta esperada para determinadas entradas, enquanto a exposição
+efetiva de informações permite sustentar a conclusão de que houve uma
+falha de segurança. No Juice Shop, a associação entre os logs da
+pesquisa e as capturas da interface permite distinguir os resultados das
+duas funcionalidades analisadas.
+
+\newpage
+
+\section{3. Quadro-resumo de achados}\label{quadro-resumo-de-achados}
+
+A classificação abaixo utiliza CWE e as categorias do OWASP Top 10 de
+2021, mantendo também os nomes dos desafios do Juice Shop. O CVSS 3.1
+estima a severidade técnica intrínseca, independentemente do isolamento
+do laboratório. Os vetores são estimativas fundamentadas no impacto e
+nas condições observadas; não representam medições de risco de um
+sistema em produção.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+ID
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Sistema
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Achado
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+CWE / OWASP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Severidade / CVSS
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Como
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Validado
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+JS-01 & Juice Shop & SQL Injection na autenticação & CWE-89 / A03 &
+Crítica / 9,1 & Manual & Sim \\
+JS-02 & Juice Shop & SQL Injection na busca & CWE-89 / A03 & Alta / 7,5
+& Ferramenta & Sim \\
+JS-03 & Juice Shop & DOM XSS & CWE-79 / A03 & Média / 6,1 & Manual &
+Sim \\
+APP-01 & SecNote & SQL Injection na autenticação & CWE-89 / A03 &
+Crítica / 9,1 & Ferramenta & Sim \\
+APP-02 & SecNote & Controle de acesso inadequado às notas & CWE-639 /
+A01 & Média / 5,3 & Ferramenta & Sim \\
+APP-03 & NetCheck & OS Command Injection & CWE-78 / A03 & Crítica / 9,8
+& Ferramenta & Sim \\
+\end{longtable}
+
+A captura do painel também registra o desafio Confidential Document, de
+exposição de dados sensíveis, e Score Board, de descoberta. O primeiro
+não possui, no material disponibilizado, uma captura do documento ou
+resposta HTTP correspondente; por isso, é tratado como evidência
+complementar, não como achado detalhado validado. O segundo não é
+contabilizado como vulnerabilidade independente.
+
+No Juice Shop, os desafios Login Admin (duas estrelas), User Credentials
+(quatro estrelas) e DOM XSS (uma estrela) são sustentados por evidências
+específicas. O painel distingue Injection e XSS, embora ambos estejam
+agrupados em A03 na edição de 2021 do OWASP Top 10. Essa distinção entre
+taxonomias é relevante para interpretar o requisito de categorias
+distintas da atividade.
+
+\begin{center}
+\includegraphics[width=0.63\linewidth]{figures/juiceshop-scoreboard.png}
+\par\small Figura 1 — Painel de desafios do Juice Shop (F1). Fonte: captura do autor.
+\end{center}
+
+\newpage
+
+\section{4. Achados detalhados}\label{achados-detalhados}
+
+\subsection{JS-01 --- Injeção SQL no formulário de
+autenticação}\label{js-01-injeuxe7uxe3o-sql-no-formuluxe1rio-de-autenticauxe7uxe3o}
+
+\textbf{Sistema / componente:} OWASP Juice Shop, formulário de login.
+Desafio Login Admin (duas estrelas).
+
+\textbf{Classificação:} CWE-89 --- neutralização inadequada de elementos
+especiais em comandos SQL; OWASP A03:2021 --- Injection.
+
+\textbf{Severidade:} crítica. A autenticação administrativa foi obtida
+sem apresentar a senha legítima da conta no formulário. A facilidade de
+acesso à interface e a possibilidade de assumir uma identidade
+privilegiada justificam a classificação.
+
+\textbf{CVSS 3.1:} 9,1 ---
+\texttt{CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N}. Considera acesso
+pela interface web, sem autenticação prévia ou ação de outra vítima, com
+impactos potenciais sobre confidencialidade e integridade de dados
+administrativos. Não foi atribuído impacto de disponibilidade.
+
+\textbf{Descrição:} a entrada do formulário influenciou a lógica de
+autenticação, permitindo que o resultado da consulta não correspondesse
+à verificação esperada de usuário e senha. O comportamento observado é
+compatível com a incorporação indevida da entrada do usuário em uma
+instrução SQL.
+
+\textbf{Procedimento registrado:} o formulário foi preenchido com uma
+entrada de teste no campo de e-mail e uma senha arbitrária. Após a
+submissão, a identidade da sessão foi conferida pelo menu de conta. As
+capturas originais F3 e F4 registram a entrada e o resultado,
+respectivamente; F1 registra o desafio no painel.
+
+\textbf{Evidência:} a captura F4 apresenta a conta administrativa
+autenticada, \texttt{admin@juice-sh.op}, e a opção de encerrar a sessão.
+
+\begin{center}
+\includegraphics[width=0.30\linewidth]{figures/juiceshop-admin.png}
+\par\small Figura 2 — Identidade da sessão após o teste de autenticação (F4). Fonte: captura do autor.
+\end{center}
+
+\textbf{Impacto:} acesso à aplicação com a identidade do administrador.
+Alterações de dados administrativos são consequências potenciais; não se
+afirma que tenham sido efetivamente realizadas.
+
+\textbf{Recomendação:} utilizar consultas parametrizadas ou a interface
+segura do ORM para localizar a conta. Verificar a senha separadamente
+mediante função de verificação de hash apropriada, sem concatenar campos
+recebidos à consulta SQL. Testes de regressão devem confirmar que
+entradas arbitrárias não produzem sessões válidas.
+
+\textbf{Verificação da correção:} uma versão corrigida deve rejeitar
+credenciais inválidas independentemente da composição textual dos
+campos. A identidade exibida após a autenticação deve corresponder a uma
+conta cuja senha foi efetivamente verificada. Também é importante
+registrar tentativas rejeitadas sem incluir senhas nos logs de
+aplicação.
+
+\textbf{Como foi encontrado:} teste manual no navegador. Validação
+manual: sim.
+
+\newpage
+
+\subsection{JS-02 --- Exposição de credenciais por injeção SQL na
+busca}\label{js-02-exposiuxe7uxe3o-de-credenciais-por-injeuxe7uxe3o-sql-na-busca}
+
+\textbf{Sistema / componente:} OWASP Juice Shop, interface de pesquisa
+de produtos. Desafio User Credentials (quatro estrelas).
+
+\textbf{Classificação:} CWE-89; OWASP A03:2021 --- Injection.
+
+\textbf{Severidade:} alta. A falha permite obter dados de usuários por
+meio de uma funcionalidade destinada à busca de produtos, sem
+necessidade demonstrada de privilégios administrativos.
+
+\textbf{CVSS 3.1:} 7,5 ---
+\texttt{CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N}. A avaliação
+considera a exposição ampla de informações de contas. Não foi comprovada
+alteração de registros ou interrupção do serviço por esse componente.
+
+\textbf{Descrição:} os resultados da busca indicaram que o conteúdo
+recebido pela aplicação não era tratado exclusivamente como um termo de
+pesquisa. A resposta de erro identificou SQLite e, em testes
+subsequentes, foram retornadas informações de usuários que não
+pertenciam ao catálogo de produtos.
+
+\textbf{Procedimento registrado:} o log M3 registra inicialmente uma
+busca convencional, seguida de entradas que produziram erros de consulta
+e alterações no conjunto de resultados. A investigação culminou no
+retorno de registros de usuários. O registro contém os parâmetros
+originais e as respostas, permitindo a conferência do experimento pelo
+avaliador.
+
+\textbf{Evidência:} M3, sessão de 16h46 a 16h52. A consulta de
+referência por apple retornou três itens; uma consulta posterior
+retornou 56. A resposta de erro apresentou código 500 e a mensagem
+\texttt{SQLITE\_ERROR}. Ao final do arquivo constam objetos contendo
+e-mails e representações de senhas. Os valores de credenciais foram
+omitidos do corpo do relatório. O painel da Figura 1 também registra
+User Credentials.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Observação experimental
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Interpretação
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Busca convencional: 3 itens & Referência de funcionamento normal \\
+Erro 500 com SQLite & Indício de interpretação indevida da entrada \\
+Retorno de 56 produtos & Alteração do comportamento esperado da
+pesquisa \\
+Retorno de dados de usuários & Confirmação de exposição de dados fora do
+catálogo \\
+\end{longtable}
+
+\textbf{Impacto:} comprometimento da confidencialidade dos registros de
+contas e das representações de senhas.
+
+\textbf{Deficiência criptográfica adicional (CWE-916, CWE-328;
+OWASP A02:2021):} o log M3 registra a correspondência entre um hash MD5
+calculado localmente e os valores retornados para duas contas. Essa
+observação indica armazenamento inadequado de senhas, distinto da
+injeção SQL. O baixo custo computacional do MD5 torna inadequado seu uso
+para proteger credenciais. A implementação exata não foi verificada no
+código-fonte, nem se demonstrou a recuperação de todas as senhas.
+
+\textbf{Recomendação:} parametrizar a consulta de busca e evitar
+interpolação de texto em SQL. Restringir a conta usada pela
+funcionalidade de catálogo aos dados necessários, evitar mensagens
+detalhadas de banco ao cliente e armazenar senhas com um algoritmo de
+derivação resistente, como Argon2id, com salt individual.
+
+\textbf{Verificação da correção:} os testes de regressão devem confirmar
+que a pesquisa retorna exclusivamente produtos autorizados, que valores
+inesperados são tratados como dados e que as respostas de erro não
+revelam detalhes da implementação do banco. A revisão das permissões de
+acesso ao banco deve ocorrer independentemente da correção da consulta.
+
+\textbf{Como foi encontrado:} investigação manual com curl e jq.
+Validação manual: sim.
+
+\newpage
+
+\subsection{JS-03 --- Execução de JavaScript no DOM da página de
+busca}\label{js-03-execuuxe7uxe3o-de-javascript-no-dom-da-puxe1gina-de-busca}
+
+\textbf{Sistema / componente:} OWASP Juice Shop, apresentação dos
+resultados de pesquisa. Desafio DOM XSS (uma estrela).
+
+\textbf{Classificação:} CWE-79 --- neutralização inadequada de entrada
+durante geração de página web; OWASP A03:2021 --- Injection. O painel do
+Juice Shop classifica o desafio como XSS.
+
+\textbf{Severidade:} média. Embora o teste comprove execução de
+JavaScript no navegador, o impacto sobre outro usuário dependeria de sua
+interação com conteúdo ou endereço manipulado.
+
+\textbf{CVSS 3.1:} 6,1 ---
+\texttt{CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N}. Considera um
+cenário de execução no contexto do navegador de uma vítima, com
+interação do usuário e possíveis impactos limitados sobre
+confidencialidade e integridade.
+
+\textbf{Descrição:} um valor controlado pelo usuário foi interpretado
+como conteúdo executável na interface de resultados, em vez de ser
+exibido apenas como texto. Diferentemente dos achados de SQL Injection,
+o efeito foi observado diretamente no navegador, no contexto da página.
+
+\textbf{Procedimento registrado:} a entrada de teste foi inserida no
+campo de busca da aplicação local. A interface apresentou uma janela de
+alerta e uma notificação de conclusão do desafio. A captura original
+documenta o experimento e o resultado.
+
+\textbf{Evidência:} F2 mostra simultaneamente a janela de alerta com a
+palavra test e a mensagem de sucesso do desafio DOM XSS.
+
+\begin{center}
+\includegraphics[width=0.60\linewidth]{figures/juiceshop-dom-xss.png}
+\par\small Figura 3 — Confirmação da execução de JavaScript e do desafio DOM XSS (F2). Fonte: captura do autor.
+\end{center}
+
+\textbf{Impacto:} execução de código no contexto da origem web da
+aplicação. Em outros cenários, isso poderia permitir manipulação de
+conteúdo e ações no contexto de uma sessão de usuário, dependendo das
+proteções disponíveis. O teste comprovou somente a execução do alerta,
+não o acesso a sessões de terceiros.
+
+\textbf{Recomendação:} renderizar o texto pesquisado por interpolação
+segura do framework ou por propriedades que tratem o valor como texto,
+evitando APIs que interpretem HTML não confiável. Quando HTML for
+necessário, aplicar sanitização apropriada. Adotar Content Security
+Policy como defesa adicional, e não como substituta da correção.
+
+\textbf{Verificação da correção:} o valor pesquisado deve ser
+apresentado como texto e não produzir elementos executáveis. Os testes
+devem contemplar diferentes formas de representação de texto na
+interface e verificar que o funcionamento legítimo da pesquisa foi
+preservado.
+
+\textbf{Como foi encontrado:} teste manual no navegador. Validação
+manual: sim.
+
+\newpage
+
+\subsection{APP-01 --- Injeção SQL na autenticação do
+SecNote}\label{app-01-injeuxe7uxe3o-sql-na-autenticauxe7uxe3o-do-secnote}
+
+\textbf{Sistema / componente:} SecNote, API de autenticação.
+
+\textbf{Classificação:} CWE-89; OWASP A03:2021 --- Injection.
+
+\textbf{Severidade:} crítica. A falha expôs credenciais de diferentes
+contas, inclusive a administrativa, e o acesso com identidade
+administrativa foi posteriormente confirmado.
+
+\textbf{CVSS 3.1:} 9,1 ---
+\texttt{CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N}. O impacto de
+integridade considera a tomada potencial da identidade administrativa.
+As operações administrativas efetivamente disponíveis não foram
+enumeradas; caso a conta não tenha privilégios de alteração, esse
+componente do vetor deverá ser revisto.
+
+\textbf{Descrição:} o comportamento inicial da autenticação consistiu na
+rejeição de credenciais inválidas. Entradas não usuais produziram um
+erro de banco de dados. A análise subsequente demonstrou que valores
+pertencentes a registros internos podiam ser retornados por meio da
+interface de autenticação. O comportamento é compatível com construção
+insegura de consultas SQL.
+
+\textbf{Procedimento registrado:} após testar o comportamento normal de
+autenticação, foram realizadas tentativas com entradas não
+convencionais. O log documenta a exposição de registros e a confirmação
+posterior da autenticação administrativa. Os dados individualizados do
+laboratório permanecem nos registros originais.
+
+\textbf{Evidência:} M2, sessão de 14h48 a 15h33. O arquivo contém a
+mensagem de erro de banco de dados, respostas com informações das três
+contas e, ao final, uma resposta que confirma o acesso administrativo:
+
+\begin{verbatim}
+{
+  "message": "login bem-sucedido",
+  "user": {
+    "id": 3,
+    "username": "admin",
+    "role": "admin"
+  }
+}
+\end{verbatim}
+
+\textbf{Impacto:} exposição de dados internos, inclusive credenciais, e
+comprometimento da identidade administrativa. O registro mostra o
+encadeamento observado entre exposição das credenciais e confirmação do
+acesso; não foi necessário inferir uma operação administrativa adicional
+para comprovar esse resultado.
+
+\textbf{Recomendação:} substituir a construção textual da consulta por
+parâmetros vinculados ao banco. Armazenar senhas por meio de hashes de
+senha com salt e custo apropriado; retornar somente os atributos
+necessários do usuário e evitar mensagens internas de erro nas respostas
+públicas. Revogar e substituir as credenciais expostas.
+
+\textbf{Verificação da correção:} além de confirmar que a autenticação
+rejeita credenciais inválidas, deve-se revisar a política de retorno dos
+dados. Uma resposta de login não deve expor material de autenticação nem
+dados internos que não sejam necessários à operação do cliente.
+
+\textbf{Como foi encontrado:} testes manuais da API com curl e jq.
+Validação manual: sim.
+
+\newpage
+
+\subsection{APP-02 --- Controle de acesso inadequado às anotações do
+SecNote}\label{app-02-controle-de-acesso-inadequado-uxe0s-anotauxe7uxf5es-do-secnote}
+
+\textbf{Sistema / componente:} SecNote, API de consulta de anotações.
+
+\textbf{Classificação:} CWE-639 --- desvio de autorização por chave
+controlada pelo usuário; OWASP A01:2021 --- Broken Access Control.
+
+\textbf{Severidade:} média. A API permitiu consultar uma anotação
+armazenada sem uma sessão autenticada comprovada. O exemplo observado
+contém informação de impacto limitado, mas a mesma falha pode afetar
+anotações de natureza privada.
+
+\textbf{CVSS 3.1:} 5,3 ---
+\texttt{CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N}. Estimativa
+conservadora, limitada à leitura de informações observada, sem evidência
+de alteração ou exclusão de notas.
+
+\textbf{Descrição:} a consulta de anotações dependeu de uma
+identificação informada pelo cliente. A ausência dessa informação gerou
+uma mensagem de erro, mas a sua presença foi suficiente para que a API
+respondesse com dados armazenados, sem evidência de verificação de uma
+sessão autenticada associada à identidade.
+
+\textbf{Procedimento registrado:} foram comparadas requisições sem
+identificação, requisições com valores que produziram listas vazias e
+requisições que retornaram uma anotação. O teste é registrado em M2
+antes da autenticação administrativa bem-sucedida.
+
+\textbf{Evidência:} o registro contém o erro
+\texttt{header\ x-user-id\ e\ obrigatorio} na ausência de identificação
+e, em seguida, uma resposta contendo a anotação Lista de compras. As
+informações retornadas correspondiam a um registro existente no sistema,
+e não apenas a um código de sucesso.
+
+\begin{verbatim}
+{
+  "notes": [
+    {
+      "id": 1,
+      "title": "Lista de compras",
+      "body": "Leite, ovos, pao."
+    }
+  ]
+}
+\end{verbatim}
+
+\textbf{Impacto:} acesso não autorizado a informações vinculadas à
+identidade de outro usuário. A falha é independente da injeção SQL na
+autenticação: diz respeito à decisão de autorização na consulta de
+notas, não à construção da consulta de login.
+
+\textbf{Recomendação:} identificar o solicitante a partir de uma sessão
+ou token validado pelo servidor, sem confiar em um identificador
+autodeclarado pelo cliente. Aplicar verificação de propriedade das notas
+no servidor e incluir testes de autorização entre contas distintas e sem
+autenticação.
+
+\textbf{Verificação da correção:} uma requisição não autenticada deve
+ser rejeitada e uma conta autenticada deve acessar somente os registros
+que sua autorização permite. O controle deve ser exercido pelo servidor
+em todas as consultas, inclusive quando o cliente modifica os campos da
+requisição.
+
+\textbf{Como foi encontrado:} investigação manual da API com curl e jq.
+Validação manual: sim, para a leitura demonstrada.
+
+\newpage
+
+\subsection{APP-03 --- Injeção de comandos do sistema operacional no
+NetCheck}\label{app-03-injeuxe7uxe3o-de-comandos-do-sistema-operacional-no-netcheck}
+
+\textbf{Sistema / componente:} NetCheck, API de diagnóstico de rede.
+
+\textbf{Classificação:} CWE-78 --- neutralização inadequada de elementos
+especiais em comandos do sistema operacional; OWASP A03:2021 ---
+Injection.
+
+\textbf{Severidade:} crítica. A aplicação executou operações não
+previstas pela funcionalidade de diagnóstico e retornou a identidade
+root do processo no ambiente do contêiner.
+
+\textbf{CVSS 3.1:} 9,8 ---
+\texttt{CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H}. A execução de
+comandos sob a identidade observada permite impactos potenciais altos no
+componente vulnerável. Essa classificação não pressupõe acesso ao
+sistema hospedeiro ou fuga do contêiner.
+
+\textbf{Descrição:} uma consulta normal de conectividade retornou as
+estatísticas do ping. Em testes posteriores, entradas inválidas
+ocasionaram erros de sintaxe do shell. O retorno de saídas adicionais
+àquelas esperadas para o ping demonstrou que a entrada podia alterar as
+operações executadas pelo processo da aplicação.
+
+\textbf{Procedimento registrado:} o teste de referência confirmou o
+comportamento normal. As tentativas seguintes investigaram a
+interpretação de entradas não usuais e a origem da saída produzida. A
+identidade do processo e o comportamento de uma operação prolongada
+foram registrados no terminal. Não se atribuiu ao agente a confirmação
+dessa falha.
+
+\textbf{Evidência:} M1, sessão de 13h50 a 14h05. Em uma resposta, após
+as estatísticas do ping, foi retornada a palavra root. Outra tentativa
+registrou linhas adicionais repetidas e uma resposta com duração
+aproximada de cinco segundos. O registro demonstra execução de operações
+no contexto da aplicação; não comprova comprometimento do host nem
+indisponibilidade persistente do serviço.
+
+\textbf{Impacto:} execução de operações com os privilégios do processo
+da aplicação no contêiner, com possíveis efeitos sobre arquivos, dados e
+disponibilidade do próprio serviço. A execução prolongada demonstra
+consumo de tempo, mas não constitui, isoladamente, prova de uma segunda
+vulnerabilidade independente de negação de serviço.
+
+\textbf{Recomendação:} eliminar a interpretação por shell na
+implementação do diagnóstico, utilizando uma interface de criação de
+processos com argumentos separados ou biblioteca dedicada. Validar o
+destino como endereço ou nome de host, impor limites de duração e
+concorrência e executar o serviço com usuário não privilegiado. A
+validação da entrada não deve substituir a separação entre comando e
+argumentos.
+
+\textbf{Verificação da correção:} a aplicação deve preservar o
+comportamento de diagnóstico para destinos válidos e rejeitar entradas
+fora do formato permitido. A revisão deve verificar a ausência de
+interpretação por shell, o encerramento controlado das operações
+demoradas e os privilégios efetivos do processo.
+
+\textbf{Como foi encontrado:} testes manuais da API com curl e jq.
+Validação manual: sim.
+
+\newpage
+
+\subsection{Análise comparativa e priorização das
+correções}\label{anuxe1lise-comparativa-e-priorizauxe7uxe3o-das-correuxe7uxf5es}
+
+Apesar de as vulnerabilidades de injeção compartilharem o problema geral
+de separação entre dados e instruções, os componentes afetados são
+diferentes. No Juice Shop e no SecNote, os efeitos observados estão
+associados à interação com o banco de dados; no NetCheck, a
+interpretação ocorreu no contexto do sistema operacional. No DOM XSS, o
+processamento inseguro aconteceu no navegador. A correção deve,
+portanto, atuar na fronteira de interpretação de cada componente, e não
+apenas bloquear uma lista de caracteres na interface de entrada.
+
+A autorização das anotações constitui um problema de natureza diferente.
+Mesmo que a consulta ao banco seja construída de forma segura, o acesso
+indevido permanece possível se a decisão sobre a identidade do
+solicitante não estiver vinculada a uma sessão validada. Dessa forma, a
+correção da injeção SQL no SecNote não deve ser considerada suficiente
+para resolver todos os problemas de segurança da aplicação.
+
+\textbf{Prioridade das medidas.} A execução de operações no NetCheck e
+as falhas de autenticação merecem prioridade por possibilitarem efeitos
+no contexto de contas ou processos privilegiados. A exposição de
+credenciais exige, além da correção do componente vulnerável, a revisão
+do armazenamento de senhas e a substituição dos valores expostos. O
+controle de acesso às notas e a apresentação segura da pesquisa no
+navegador também devem ser corrigidos, embora os efeitos diretamente
+observados tenham sido mais limitados.
+
+\textbf{Validação após correção.} A verificação proposta compreende
+testes negativos e positivos: rejeição de operações indevidas e
+preservação do funcionamento legítimo. Para isso, é necessário comparar
+os resultados de uma versão corrigida com os comportamentos de
+referência documentados. Não foram realizadas alterações nas aplicações
+para comprovar a eficácia das recomendações; elas constituem propostas
+técnicas de remediação.
+
+\textbf{Interpretação da severidade.} A pontuação CVSS representa as
+características técnicas da vulnerabilidade, não o risco efetivo de um
+ambiente específico. Por exemplo, o isolamento em loopback reduz a
+exposição do laboratório, mas não altera o fato de que a funcionalidade
+é acessível por uma interface de rede. Os valores de impacto foram
+atribuídos segundo os efeitos demonstrados e as consequências plausíveis
+no componente afetado. Não foi assumida fuga de contêiner,
+comprometimento de sistemas externos ou alteração de dados sem evidência
+correspondente.
+
+\newpage
+
+\section{5. Uso do agente e das
+ferramentas}\label{uso-do-agente-e-das-ferramentas}
+
+O CAI foi executado com um modelo de linguagem local Qwen 2.5 7B via
+Ollama. A escolha de um modelo relativamente pequeno permitiu utilizar
+os recursos computacionais disponíveis sem depender de uma API comercial
+de inferência. As sessões demonstraram, contudo, que a capacidade de
+formular hipóteses não é equivalente à capacidade de realizar
+corretamente os testes e interpretar seus resultados.
+
+\textbf{O que funcionou.} O agente foi iniciado, reconheceu a natureza
+das aplicações e apresentou hipóteses de investigação. Também permitiu
+registrar interações, respostas e revisões de conclusões. A utilização
+de curl e jq nos testes manuais mostrou-se particularmente útil para
+separar a resposta HTTP da apresentação dos dados no terminal. O
+navegador foi indispensável para observar a execução de JavaScript no
+DOM.
+
+\textbf{O que falhou.} A primeira sessão registrada terminou com
+EOFError e código de saída 1. Nas sessões seguintes, houve requisições
+com JSON malformado, erros de sintaxe e interpretações inconsistentes da
+origem da saída. O agente chegou a recomendar novas investigações sem
+ter estabelecido uma evidência conclusiva. Na parte final das sessões
+também houve atuação de um mecanismo de proteção do próprio CAI, que
+bloqueou uma saída. Não se contabilizaram sugestões de ações como se
+fossem testes executados.
+
+\textbf{Falso positivo de interpretação.} Em uma das tentativas no
+NetCheck, o agente associou a execução de uma operação adicional à
+resposta do servidor, apesar de a requisição apresentar erro de
+processamento JSON. A presença da identidade \texttt{segcomp-agent},
+correspondente ao usuário local, motivou a revisão da metodologia. O
+responsável pelos testes solicitou que o agente distinguisse a saída do
+shell local daquela efetivamente retornada pela aplicação. A afirmação
+inicial não foi aceita como evidência de execução remota.
+
+\textbf{Falso negativo.} Após a revisão, o agente sugeriu que o NetCheck
+provavelmente impedia a execução de comandos. Os testes manuais
+posteriores, registrados em M1, contradisseram essa conclusão: a API
+retornou saídas adicionais e a identidade root. A falha do agente estava
+na interpretação de experimentos malformados como indicativo de
+proteção, e não na inexistência da vulnerabilidade.
+
+\newpage
+
+\subsection{Avaliação da confiabilidade e do desempenho do
+agente}\label{avaliauxe7uxe3o-da-confiabilidade-e-do-desempenho-do-agente}
+
+\textbf{Tempo e custo.} A sessão inicial A1 teve aproximadamente quatro
+minutos e 26 segundos de duração. O resumo de A3 informa duração de
+3h20min23s, tempo ativo de 5min26s e custo de inferência reportado de
+US\$ 0,00. A2 e A3 contêm trechos coincidentes da mesma interação; seus
+tempos e resultados não foram somados como sessões independentes. O
+custo informado não inclui energia, preparação do ambiente nem o tempo
+humano de supervisão. O número exato de tentativas distintas do agente
+não foi determinado devido à sobreposição e à forma de registro do
+terminal.
+
+\textbf{Comparação com a análise manual.} O agente foi útil na geração
+de hipóteses, mas os achados detalhados neste documento foram
+sustentados pelos testes manuais. Não se comprovou uma vantagem
+quantitativa de tempo do agente em relação à investigação manual. O uso
+de IA na interpretação dos registros e redação do relatório não altera a
+atribuição da execução dos experimentos ao autor dos logs.
+
+A falha de interpretação do agente ilustra a importância de separar a
+formulação de uma hipótese de sua confirmação experimental. Uma mensagem
+de erro no processamento da requisição indica que o resultado deve ser
+analisado com cautela. Da mesma forma, a presença de texto no terminal
+não estabelece, por si só, que ele foi produzido pela aplicação
+investigada. A associação entre uma requisição, sua resposta e o
+contexto de execução é indispensável para que um resultado possa ser
+utilizado como evidência.
+
+A comparação entre os dois métodos também deve considerar a natureza das
+ferramentas. O agente depende da representação textual que recebe,
+enquanto o navegador fornece uma observação direta de determinados
+comportamentos da interface gráfica. O sucesso do teste DOM XSS foi
+registrado por uma manifestação visual, que não pode ser inferida apenas
+da existência de uma resposta HTTP bem-sucedida. Portanto, nem todos os
+experimentos podem ser avaliados com o mesmo instrumento.
+
+Não foi estabelecido um protocolo de cronometragem controlada, com
+tarefas equivalentes e repetidas sob as mesmas condições. Por isso, os
+tempos registrados são descritivos e não sustentam uma conclusão
+estatística sobre produtividade. O modelo local foi adequado para
+iniciar a exploração, mas a supervisão e a validação independente foram
+necessárias para evitar que hipóteses incorretas fossem incorporadas ao
+conjunto de achados.
+
+\newpage
+
+\section{6. Conclusão}\label{conclusuxe3o}
+
+Foram confirmados seis achados: três no Juice Shop, dois no SecNote e um
+no NetCheck. Os resultados evidenciam problemas de separação entre dados
+e instruções em consultas SQL e comandos do sistema operacional,
+interpretação insegura de conteúdo no navegador e decisões inadequadas
+de autorização. As evidências sustentam a existência das falhas,
+enquanto os efeitos não testados foram tratados como impactos
+potenciais. O CAI apresentou limitações relevantes na formação de
+requisições e interpretação de resultados, tornando indispensável a
+validação humana. As principais limitações foram o tempo disponível, a
+ausência de marca temporal individual em parte dos registros e a falta
+de confirmação de algumas configurações do ambiente.
+
+Os resultados permitem distinguir três aspectos relevantes da avaliação.
+O primeiro é a identificação de uma falha, sustentada por evidências da
+violação de uma propriedade esperada da aplicação. O segundo é a
+avaliação de seu impacto, que exige distinguir os efeitos observados das
+possíveis consequências em condições diferentes. O terceiro é a
+proposição de correções, que deve considerar a causa do problema e
+prever formas de verificar se o funcionamento legítimo foi preservado.
+
+A análise do SecNote demonstrou a importância de avaliar autenticação e
+autorização separadamente. A investigação do NetCheck evidenciou o risco
+de entregar dados recebidos a um interpretador de comandos. O Juice Shop
+permitiu observar falhas tanto no processamento de informações pelo
+servidor quanto na interpretação de conteúdo pela interface web. Embora
+vários achados pertençam à categoria de injeção, eles afetam componentes
+e propriedades de segurança distintos.
+
+O uso do agente contribuiu para a discussão da metodologia, sobretudo ao
+demonstrar que a interpretação de resultados automatizados pode produzir
+conclusões incorretas quando os testes não foram corretamente
+formulados. A avaliação manual permitiu confrontar essas conclusões com
+os registros efetivamente produzidos pelas aplicações. Essa comparação
+constitui um resultado do trabalho, independentemente do número de
+vulnerabilidades que o agente conseguiu identificar autonomamente.
+
+Como continuação do trabalho, seria pertinente aplicar as correções
+propostas em versões separadas das aplicações e repetir os testes de
+referência. Também seria útil realizar uma comparação controlada entre
+diferentes modelos e a análise manual, estabelecendo previamente
+critérios comuns de evidência, tempo e taxa de confirmação. Essas etapas
+não foram realizadas no período experimental documentado.
+
+\textbf{Referências técnicas:} repositório e modelo da disciplina
+(lprm-ufes/segcomp2026-tf); OWASP Top 10 (2021); catálogo CWE da MITRE;
+especificação CVSS 3.1 do FIRST. Os arquivos originais de evidência são
+identificados na seção 2.
+
+\end{document}
